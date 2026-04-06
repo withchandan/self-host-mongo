@@ -1,0 +1,23 @@
+version: "3.8"
+
+services:
+  mongo:
+    image: mongo:8
+    container_name: mongodb
+    restart: unless-stopped
+    ports:
+      - "${MONGO_PORT:-27017}:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
+      MONGO_DATABASES: ${MONGO_DATABASES}
+      MONGO_APP_USERS: ${MONGO_APP_USERS}
+      MONGO_APP_PASSWORDS: ${MONGO_APP_PASSWORDS}
+    volumes:
+      - mongo_data:/data/db
+      - ./init-mongo.sh:/docker-entrypoint-initdb.d/init-mongo.sh:ro
+    command: ["mongod", "--bind_ip_all", "--auth"]
+
+volumes:
+  mongo_data:
+    driver: local
